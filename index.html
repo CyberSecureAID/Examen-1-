@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Examen 1 — Tema Cripto</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Merriweather:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-dark:#07060a;
+  --panel:#0b0b10;
+  --gold:#c9a83a;
+  --muted:#bfc6cf;
+  --success:#16a34a; /* Verde brillante */
+  --danger:#ef4444; /* Rojo suave */
+  --card-radius:12px;
+}
+
+/* Reset & base */
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--bg-dark),#0a0810);color:#e9f2ff;font-family:Inter,system-ui,Arial,-apple-system;}
+a{color:inherit}
+.container{max-width:980px;margin:12px auto;padding:12px}
+
+/* Header minimal */
+.header{
+  display:flex;align-items:center;justify-content:center;padding:12px 16px;border-radius:var(--card-radius);
+  background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(0,0,0,0.06));
+  border:1px solid rgba(255,255,255,0.02);
+}
+.header h1{margin:0;font-family:Merriweather,serif;font-size:18px;color:var(--gold)}
+
+/* Card */
+.card{margin-top:14px;padding:12px;border-radius:var(--card-radius);background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(0,0,0,0.06));border:1px solid rgba(255,255,255,0.02)}
+.input-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.input-row input[type="text"]{flex:1;min-width:0;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);background:rgba(255,255,255,0.02);color:var(--muted)}
+.center{display:flex;justify-content:center;align-items:center}
+
+/* Start button centered (Golden consistency) */
+/* Botones principales, de descarga y cerrar usan este estilo uniforme */
+.start-btn, #downloadCert, #closeCert{ 
+  margin-top:10px;padding:12px 18px;border-radius:999px;border:none;
+  background:linear-gradient(90deg,var(--gold),#ffd86b);
+  color:#0b0a12;font-weight:700;cursor:pointer;
+  box-shadow:0 4px 14px rgba(0,0,0,0.45);
+  transition:all .15s ease-out;
+}
+.start-btn:active, #downloadCert:active, #closeCert:active{
+  transform:scale(0.98); box-shadow:0 2px 7px rgba(0,0,0,0.3);
+}
+
+/* Progress */
+.progress{margin-top:12px;display:flex;align-items:center;gap:10px;color:var(--muted)}
+.bar{flex:1;height:10px;background:rgba(255,255,255,0.03);border-radius:999px;overflow:hidden}
+.fill{height:100%;width:0%;background:linear-gradient(90deg,#e6cd6d,#ffd86b);transition:width .4s ease}
+
+/* Quiz area */
+.quiz{margin-top:16px;display:block}
+.question-card{padding:14px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,0.01),rgba(0,0,0,0.04));border:1px solid rgba(255,255,255,0.02);box-shadow:0 12px 30px rgba(2,2,8,0.45);margin-bottom:12px}
+.q-head{display:flex;gap:10px;align-items:flex-start}
+.lock{width:44px;height:44px;border-radius:8px;background:rgba(201,168,58,0.08);display:grid;place-items:center;border:1px solid rgba(255,255,255,0.02)}
+.q-num{font-weight:700;color:var(--gold);font-size:13px}
+.q-text{font-size:16px;color:#eaf1ff;line-height:1.5;margin-top:4px}
+
+/* Options (Uniforme y Dorado - Solución a desbalance Verdadero/Falso) */
+.options{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.option{
+  flex:1 1 140px;padding:12px 10px;border-radius:10px;text-align:center;cursor:pointer;font-weight:700;
+  color:var(--gold);
+  background:rgba(255,255,255,0.02);
+  border:1px solid rgba(201,168,58,0.1); 
+  box-shadow:0 3px 6px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.05);
+  transition:all .1s ease;
+}
+.option:hover{
+  border:1px solid var(--gold);
+}
+.option:focus{
+  outline:2px solid rgba(201,168,58,0.4);
+  outline-offset:2px;
+  box-shadow:0 0 12px rgba(201,168,58,0.25);
+}
+.option:active{
+  transform:translateY(1px);
+  box-shadow:0 1px 3px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.05);
+}
+
+/* Feedback */
+.option.correct{background:linear-gradient(135deg,#10b981,#34d399);color:#051217;border:1px solid #10b981;box-shadow:0 0 16px rgba(16,185,129,0.35)}
+.option.incorrect{background:linear-gradient(135deg,#f87171,#ef4444);color:#1c0711;border:1px solid #f87171;box-shadow:0 0 16px rgba(239,68,68,0.35)}
+
+
+/* Results / Review area */
+.results{margin-top:14px;padding:12px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,0.01),rgba(0,0,0,0.06));border:1px solid rgba(255,255,255,0.02);display:none}
+.score{font-weight:900;font-size:34px;background:linear-gradient(90deg,#4ade80,var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.review-list{
+  margin-top:16px; 
+  display:flex;flex-direction:column;gap:14px; 
+  max-height:400px; 
+  overflow:auto;padding-right:8px;
+}
+
+/* Review item (Mejorado y espacioso) */
+.review-item{
+  padding:14px; 
+  border-radius:10px;
+  background:linear-gradient(180deg,rgba(255,255,255,0.01),rgba(0,0,0,0.03));
+  border:1px solid rgba(255,255,255,0.02);
+}
+.review-top{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:10px;
+  flex-wrap: wrap; 
+}
+.review-title{
+  font-weight:700;
+  line-height:1.4; 
+  flex-grow: 1; 
+  padding-right: 10px;
+}
+.review-actions{
+  display:flex;gap:12px;
+  align-items:center;
+  flex-shrink: 0; 
+}
+/* Study button (Ahora uniforme y estético) */
+.study-btn{
+  padding:8px 14px; 
+  border-radius:999px; 
+  border:1px solid var(--gold);
+  background:rgba(201,168,58,0.1);
+  color:var(--gold);
+  font-weight:600;
+  cursor:pointer;
+  font-size: 13px; 
+  white-space: nowrap; 
+  transition: background .15s ease;
+}
+.study-btn:hover {
+  background:rgba(201,168,58,0.25);
+}
+
+/* Mejoras en el área de estudio (explicación) */
+.explanation{
+  margin-top:16px; 
+  color:var(--muted);
+  font-size:15px; 
+  line-height:1.7; 
+  padding:0; 
+  display:none;
+  max-width: 100%; 
+}
+.explanation strong { 
+  font-weight: 700;
+  color: var(--gold);
+}
+
+
+/* Footer actions */
+.footer-actions{display:flex;gap:8px;justify-content:center;margin-top:12px}
+.small-btn{padding:8px 10px;border-radius:8px;border:none;background:rgba(255,255,255,0.03);color:var(--muted);cursor:pointer}
+
+
+/* Certificate Modal (CORRECCIÓN CRÍTICA DE ENCUADRE Y SCROLL) */
+#certificateModal{
+  display:none;
+  position:fixed;
+  inset:0;
+  place-items:center;
+  z-index:9999;
+  background:rgba(0,0,0,0.6);
+  padding: 10px; /* Asegurar espacio alrededor en móviles */
+}
+/* CRITICAL FIX: Add max-height and overflow-y to the inner modal content */
+#certificateModal > div {
+  width:92%;
+  max-width:960px;
+  background:#fff;
+  padding:12px;
+  border-radius:8px;
+  margin:auto;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+  max-height: 96vh; /* Limitar altura al 96% del viewport */
+  overflow-y: auto; /* Permitir scroll vertical si excede la altura */
+}
+#certCanvas{
+  width:100%;
+  height:auto;
+  border-radius:6px;
+  display:block;
+}
+
+/* Accessibility: respects reduced motion */
+@media (prefers-reduced-motion: reduce){
+  *{animation:none!important;transition:none!important}
+}
+
+/* Responsive */
+@media (max-width:720px){
+  .container{padding:10px}
+  .q-text{font-size:15px}
+  .option{flex:1 1 48%}
+  .review-list{max-height:260px}
+  .start-btn{width:100%}
+  .review-actions{
+    flex-direction: column; 
+    align-items: flex-end;
+    gap: 6px;
+  }
+}
+</style>
+</head>
+<body>
+<div class="container" role="main">
+  <header class="header" role="banner" aria-label="Encabezado">
+    <h1>Examen 1 — Tema Cripto</h1>
+  </header>
+
+  <section class="card" aria-labelledby="user-input-label">
+    <div class="input-row">
+      <div style="flex:1;min-width:0">
+        <label id="user-input-label" style="display:block;color:var(--muted);font-size:13px;margin-bottom:6px">Introduce tu nombre</label>
+        <input id="userName" type="text" placeholder="Ej. María Pérez" maxlength="80" aria-label="Nombre completo">
+      </div>
+    </div>
+    <div class="center">
+      <button id="startButton" class="start-btn" aria-live="polite">COMENZAR</button>
+    </div>
+    <div class="progress" aria-hidden="true">
+      <div style="font-size:13px;color:var(--muted)">Progreso</div>
+      <div class="bar" style="flex:1">
+        <div class="fill" id="progressFill" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div>
+      </div>
+      <div id="progressText" style="min-width:70px;text-align:right;font-weight:700;color:var(--muted)">0 / 20</div>
+    </div>
+  </section>
+
+  <main id="quizArea" class="quiz" aria-live="polite" style="display:none"></main>
+
+  <section id="resultsArea" class="results" aria-live="polite">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <div>
+        <div style="font-size:13px;color:var(--muted)">Resultados</div>
+        <div class="score" id="finalScore">0%</div>
+        <div id="statusText" style="font-weight:800;margin-top:6px;color:var(--muted)">-</div>
+      </div>
+      <div style="min-width:160px">
+        <button id="retryBtn" class="small-btn">Volver a intentar</button>
+      </div>
+    </div>
+
+    <div class="review-list" id="reviewList" aria-live="polite"></div>
+
+    <div class="footer-actions">
+      <button id="viewCertBtn" class="start-btn">Ver Certificado</button>
+    </div>
+  </section>
+</div>
+
+<div id="certificateModal" role="dialog" aria-modal="true">
+  <div>
+    <canvas id="certCanvas" width="1200" height="850" style="width:100%;height:auto;border-radius:6px;display:block"></canvas>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:8px">
+      <button id="closeCert">Cerrar</button>
+      <button id="downloadCert">Descargar PNG</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* --- Questions array: with extended explanations (3-5 lines) --- */
+const questions = [
+  { q: "Una criptomoneda es dinero que solo existe en forma digital.", a: true,
+    explanation_simple: "Una criptomoneda es esencialmente dinero digital, no emitido por un gobierno, que opera en una red descentralizada como Bitcoin.\n" +
+                        "A diferencia del dinero en tu banco (que es un registro digital centralizado), una cripto es un activo basado en criptografía y un registro público (blockchain).\n" +
+                        "En la práctica, te permite enviar valor sin intermediarios, como pagar en efectivo pero a través de internet.\n" +
+                        "Enseñanza: El valor no es un billete; es un registro inmutable." },
+  { q: "Para gastar criptomonedas necesitas una 'clave privada' que debes proteger.", a: true,
+    explanation_simple: "La clave privada es el elemento de seguridad más importante: es la única prueba de que eres el dueño de tus criptomonedas.\n" +
+                        "Es una secuencia secreta de letras y números (o una 'frase semilla' que la genera) que firma digitalmente las transacciones, autorizando el gasto.\n" +
+                        "Si alguien consigue tu clave privada, puede gastar tus fondos instantáneamente; es por eso que siempre debes guardarla offline y nunca compartirla.\n" +
+                        "Enseñanza: Tu clave privada es tu dinero; no es una contraseña que puedes resetear." },
+  { q: "Las transacciones en la mayoría de blockchains son reversibles por el sistema si te equivocas.", a: false,
+    explanation_simple: "Una vez que una transacción es validada e incluida en la cadena de bloques, es irreversible.\n" +
+                        "Esto se debe a la naturaleza inmutable de la tecnología blockchain, diseñada para evitar la necesidad de terceros de confianza.\n" +
+                        "Si envías Bitcoin o Ethereum a una dirección equivocada, esos fondos se pierden para siempre, ya que no hay un banco o servicio de atención al cliente que pueda 'cancelarla' o 'reembolsarla'.\n" +
+                        "Enseñanza: Verifica tres veces la dirección de destino antes de enviar cualquier cantidad." },
+  { q: "Una 'wallet' custodial significa que tú controlas directamente las claves privadas.", a: false,
+    explanation_simple: "Una wallet 'custodial' significa que un tercero (como un exchange centralizado tipo Binance o Coinbase) guarda y controla tus claves privadas.\n" +
+                        "Esto hace que el uso sea fácil, pero dependes de la seguridad de ese tercero y pierdes el control soberano sobre tus fondos.\n" +
+                        "Una wallet 'no custodial' (como Ledger o Metamask) es donde tú, y solo tú, controlas la clave privada (la frase semilla).\n" +
+                        "Enseñanza: Si la wallet es custodial, las claves no son tuyas; 'Not your keys, not your coins'." },
+  { q: "Bitcoin fue la primera criptomoneda práctica en lanzarse en 2009.", a: true,
+    explanation_simple: "Bitcoin, lanzado por el pseudónimo Satoshi Nakamoto en 2009, es considerado el inicio de la era de las criptomonedas y la tecnología blockchain.\n" +
+                        "Fue la primera solución funcional al 'problema del doble gasto' que no dependía de una autoridad central, como un banco o gobierno.\n" +
+                        "Aunque hubo intentos anteriores de dinero digital (como B-money), Bitcoin fue la primera implementación exitosa y descentralizada.\n" +
+                        "Enseñanza: Bitcoin sentó las bases para el concepto de dinero digital soberano." },
+  { q: "Una 'stablecoin' busca mantener su precio estable, por ejemplo 1 USD.", a: true,
+    explanation_simple: "Una 'stablecoin' es una criptomoneda diseñada para reducir la volatilidad al anclar su valor a un activo estable, generalmente el Dólar Estadounidense (USD).\n" +
+                        "Esto permite a los usuarios utilizar las ventajas de la blockchain (rapidez, globalidad) sin el riesgo de los cambios bruscos de precio de Bitcoin o Ethereum.\n" +
+                        "Los ejemplos más comunes son Tether (USDT) y USD Coin (USDC), que buscan mantener una paridad 1:1 con el dólar a través de distintas reservas o algoritmos.\n" +
+                        "Enseñanza: Son el 'puente' entre el dinero tradicional y el ecosistema cripto, ideal para guardar valor sin retirarlo del sistema." },
+  { q: "Los NFTs son tokens intercambiables por su valor exacto como monedas.", a: false,
+    explanation_simple: "Los NFTs (Non-Fungible Tokens o Tokens No Fungibles) son únicos e irrepetibles, lo que significa que no son intercambiables uno por uno por el mismo valor, como sí lo es el dinero o el Bitcoin.\n" +
+                        "Cada NFT representa un certificado de propiedad digital de un activo concreto, como una obra de arte, un coleccionable o un elemento de un juego, y su precio varía individualmente.\n" +
+                        "Bitcoin, en cambio, es 'fungible': cualquier Bitcoin es idéntico y vale lo mismo que otro Bitcoin.\n" +
+                        "Enseñanza: Piensa en una moneda (fungible) vs. una obra de arte firmada (no fungible)." },
+  { q: "El 'minado' crea nuevas monedas y ayuda a validar transacciones en algunas redes.", a: true,
+    explanation_simple: "El minado (Mining), específicamente en redes de 'Prueba de Trabajo' (PoW) como Bitcoin, tiene dos propósitos esenciales.\n" +
+                        "Primero, valida y asegura la red, agrupando transacciones en 'bloques' que son difíciles de crear pero fáciles de verificar.\n" +
+                        "Segundo, los mineros son recompensados con nuevas monedas que se 'emiten' (crean) con cada nuevo bloque; esta es la forma en que Bitcoin entra en circulación.\n" +
+                        "Enseñanza: El minado es un mecanismo que asegura la red descentralizada y a la vez pone dinero nuevo en el sistema." },
+  { q: "Todas las criptomonedas están diseñadas para ser completamente anónimas.", a: false,
+    explanation_simple: "La mayoría de las criptomonedas, como Bitcoin, son 'pseudónimas', no anónimas.\n" +
+                        "Esto significa que la dirección de tu wallet es un código público, y todas las transacciones son visibles para cualquiera en la red (transparencia total).\n" +
+                        "Si tu dirección llega a vincularse a tu identidad real (por ejemplo, al comprar en un exchange que exige KYC), tus movimientos pasados y futuros pueden ser rastreados.\n" +
+                        "Enseñanza: Actúa como si todos pudieran ver tu número de cuenta bancaria y el historial de tus movimientos." },
+  { q: "Las comisiones (fees) son necesarias y sirven para que las transacciones sean procesadas.", a: true,
+    explanation_simple: "Las comisiones de transacción (fees) son una pequeña cantidad de cripto que se paga para que tu transacción sea incluida en el siguiente bloque por un validador (o minero).\n" +
+                        "En redes muy congestionadas (con mucha demanda), la comisión funciona como una 'puja' para asegurar que tu transacción sea priorizada.\n" +
+                        "Las fees son esenciales porque compensan a quienes invierten su tiempo y recursos (energía, hardware) en asegurar la red y procesar el pago.\n" +
+                        "Enseñanza: Pagar un fee más alto puede acelerar el procesamiento de tu pago." },
+  { q: "Un contrato inteligente (smart contract) es simplemente una cuenta de almacenamiento sin lógica.", a: false,
+    explanation_simple: "Un 'contrato inteligente' (smart contract), popularizado por Ethereum, es más que una cuenta: es un programa informático con reglas preestablecidas que vive en la blockchain.\n" +
+                        "Este código se ejecuta automáticamente cuando se cumplen ciertas condiciones, sin necesidad de un abogado, notario o intermediario humano.\n" +
+                        "Por ejemplo, un smart contract puede liberar un pago al vendedor solo cuando se confirma que el comprador ha depositado los fondos.\n" +
+                        "Enseñanza: Un smart contract es un acuerdo que se ejecuta solo, de forma automática e inmutable." },
+  { q: "Antes de usar un exchange, es importante aprender a diferenciar entre custodial y no custodial.", a: true,
+    explanation_simple: "Saber la diferencia entre custodial y no custodial es la decisión fundamental sobre quién controla tu dinero.\n" +
+                        "Un exchange custodial controla las claves por ti; si quiebra, es hackeado o te congela la cuenta, pierdes acceso a tus fondos.\n" +
+                        "Para un inversor serio, la seguridad a largo plazo pasa por sacar las criptos de los exchanges y moverlas a una wallet no custodial (donde solo tú tienes la clave).\n" +
+                        "Enseñanza: Los exchanges son herramientas de intercambio, no cuentas de ahorro a largo plazo." },
+  { q: "Una dirección pública se puede compartir para recibir fondos, la clave privada no.", a: true,
+    explanation_simple: "La dirección pública de tu wallet (el código QR o el alfanumérico largo) es tu 'número de cuenta bancaria cripto', y es totalmente seguro compartirla para recibir pagos.\n" +
+                        "Por el contrario, la clave privada es tu código secreto para autorizar gastos; es lo que debes proteger con tu vida digital.\n" +
+                        "Compartir tu dirección pública solo aumenta la transparencia de la red; compartir la privada resulta en la pérdida de tus fondos.\n" +
+                        "Enseñanza: Dirección pública para recibir, clave privada para guardar." },
+  { q: "Layer 2 mejora velocidad y reduce costos moviendo parte del trabajo fuera de la cadena principal.", a: true,
+    explanation_simple: "Una solución de 'Capa 2' (Layer 2) se construye sobre una blockchain principal (Layer 1, como Ethereum) para mejorar la escalabilidad.\n" +
+                        "Layer 2 procesa miles de transacciones fuera de la cadena principal, agrupándolas, y luego 'deposita' un único resultado resumido de vuelta en la Layer 1.\n" +
+                        "Esto reduce significativamente la congestión y, por lo tanto, las comisiones (fees), haciendo que las transacciones sean casi instantáneas y muy baratas.\n" +
+                        "Enseñanza: Es como usar una autopista lateral para evitar el atasco en la carretera principal." },
+  { q: "Si alguien controla la mayoría de la red puede manipular transacciones fácilmente y sin costo.", a: false,
+    explanation_simple: "Un 'Ataque del 51%' ocurre cuando una entidad controla más de la mitad del poder de procesamiento (hash rate) de una red Proof-of-Work, como Bitcoin.\n" +
+                        "Aunque este atacante puede censurar transacciones o realizar 'doble gasto' (gastar las mismas monedas dos veces), no puede alterar el historial inmutable ni crear nuevas monedas de la nada.\n" +
+                        "El costo de mantener un 51% de control en una red grande como Bitcoin es inmenso (miles de millones), lo que hace que el ataque sea poco rentable y muy difícil de mantener.\n" +
+                        "Enseñanza: El ataque es costoso y de alcance limitado; la seguridad de la red se basa en la economía y la descentralización." },
+  { q: "Las 'seed phrases' (frases semilla) son una forma de recuperar tus wallets y deben guardarse en lugar seguro.", a: true,
+    explanation_simple: "Una 'frase semilla' (seed phrase o frase de recuperación) es una secuencia de 12 o 24 palabras sencillas que actúan como una 'llave maestra' para todas las claves privadas de tu wallet.\n" +
+                        "Si tu teléfono se daña o pierdes tu monedero físico (hardware wallet), solo necesitas esta frase semilla para restaurar y acceder a tus fondos en cualquier otro dispositivo compatible.\n" +
+                        "Debes escribirla en papel (offline) y nunca guardarla digitalmente (en la nube o en un email) para protegerla de ataques informáticos.\n" +
+                        "Enseñanza: El papel es tu caja fuerte; guárdalo bajo llave." },
+  { q: "Las transacciones requieren confirmar que la firma y los datos son válidos antes de incluirse en un bloque.", a: true,
+    explanation_simple: "Antes de que una transacción sea procesada, los nodos y mineros de la red deben verificar dos cosas cruciales.\n" +
+                        "Primero, confirman que la firma digital generada por tu clave privada es auténtica (prueba de que eres el dueño) y corresponde a la dirección de envío.\n" +
+                        "Segundo, confirman que tienes saldo suficiente para realizar el gasto y que el formato de la transacción cumple con las reglas del protocolo (ej. el fee es correcto).\n" +
+                        "Enseñanza: La verificación es la base de la confianza y la seguridad descentralizada." },
+  { q: "Las reglas básicas de una blockchain pueden cambiar sin avisar y sin consenso.", a: false,
+    explanation_simple: "Para que las reglas fundamentales de una blockchain (como el límite de suministro de Bitcoin o la velocidad de los bloques) cambien, se requiere un proceso riguroso de consenso.\n" +
+                        "Este proceso implica la aceptación y actualización del software por parte de la mayoría de los mineros y nodos que ejecutan la red.\n" +
+                        "Si un cambio importante (como un aumento de suministro) se implementa sin un amplio consenso, la red puede dividirse en dos cadenas separadas (un 'fork').\n" +
+                        "Enseñanza: La descentralización protege las reglas del juego de los caprichos de una sola autoridad." },
+  { q: "Un block explorer permite ver las transacciones y balances públicamente en una blockchain.", a: true,
+    explanation_simple: "Un 'block explorer' (explorador de bloques) es una herramienta web que permite auditar y visualizar la información pública de una blockchain de forma sencilla.\n" +
+                        "Puedes buscar cualquier dirección pública, ID de transacción o número de bloque para ver el saldo actual, el historial de movimientos y el estado de los pagos.\n" +
+                        "Enseñanza: La transparencia es una característica de seguridad clave de las criptomonedas." },
+  { q: "Aprender conceptos básicos (wallet, clave privada, transacción) es suficiente para empezar a usar criptomonedas con seguridad.", a: true,
+    explanation_simple: "Aunque la seguridad perfecta es un mito, entender la wallet, la clave privada y el concepto de irreversibilidad es el 80% del camino.\n" +
+                        "Saber que debes guardar tu frase semilla, usar doble autenticación (2FA) en exchanges y verificar direcciones antes de enviar minimiza drásticamente los riesgos.\n" +
+                        "La tecnología es compleja, pero el uso seguro requiere seguir unas pocas y estrictas buenas prácticas personales de autoprotección.\n" +
+                        "Enseñanza: La seguridad en cripto no es una función técnica, sino una disciplina personal." }
+];
+
+/* --- State --- */
+let order = [];
+let current = 0;
+let answers = [];
+let userName = '';
+let passed = false;
+/* Generar un ID simple y único para el certificado (ej: 8 caracteres alfanuméricos) */
+function generateCertId() {
+  const S = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  return Array.from({length:8}, ()=>S.charAt(Math.floor(Math.random()*S.length))).join('');
+}
+let uniqueCertId = '';
+
+
+/* --- Helpers --- */
+function simpleShuffle(n){
+  const arr = Array.from({length:n},(_,i)=>i);
+  for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; }
+  return arr;
+}
+
+/* render question */
+function renderQuestion(idx){
+  const qi = order[idx];
+  const Q = questions[qi];
+  const container = document.getElementById('quizArea');
+  container.innerHTML = '';
+  const card = document.createElement('article');
+  card.className = 'question-card';
+  card.innerHTML = `
+    <div class="q-head">
+      <div class="lock" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="4" y="10" width="16" height="10" rx="2" fill="rgba(0,0,0,0.12)"/><path d="M7 10V7a5 5 0 0 1 10 0v3" stroke="${getComputedStyle(document.documentElement).getPropertyValue('--gold')||'#c9a83a'}" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div style="flex:1">
+        <div class="q-num">Pregunta ${idx+1} / ${questions.length}</div>
+        <div class="q-text">${Q.q}</div>
+      </div>
+    </div>
+    <div class="options" role="group" aria-label="Opciones">
+      <button class="option" data-val="true" aria-pressed="false">Verdadero</button>
+      <button class="option" data-val="false" aria-pressed="false">Falso</button>
+    </div>
+  `;
+  container.appendChild(card);
+
+  // handlers
+  card.querySelectorAll('.option').forEach(opt=>{
+    opt.addEventListener('click', ()=> handleAnswer(opt, idx));
+  });
+
+  // update progress
+  document.getElementById('progressFill').style.width = `${Math.round(((idx+1) / questions.length)*100)}%`;
+  document.getElementById('progressText').textContent = `${idx+1} / ${questions.length}`;
+  // focus first option for accessibility
+  const firstOpt = card.querySelector('.option');
+  if(firstOpt) firstOpt.focus();
+}
+
+/* handle answer */
+function handleAnswer(btn, idx){
+  const val = btn.getAttribute('data-val') === 'true';
+  answers[idx] = val;
+  // immediate visual feedback
+  const correct = (val === questions[order[idx]].a);
+  btn.classList.add(correct? 'correct':'incorrect');
+  // short delay then next
+  setTimeout(()=>{
+    if(current < questions.length - 1){
+      current++;
+      renderQuestion(current);
+    } else {
+      finishExam();
+    }
+  }, 280);
+}
+
+/* finish and show review (only after exam ends) */
+function finishExam(){
+  // compute
+  let correctCount = 0;
+  for(let i=0;i<order.length;i++){
+    const qi = order[i];
+    if(answers[i] === questions[qi].a) correctCount++;
+  }
+  const score = Math.round((correctCount / questions.length) * 100);
+  passed = score >= 80;
+  document.getElementById('finalScore').textContent = score + '%';
+  document.getElementById('statusText').textContent = passed ? 'APROBADO' : 'COMPLETADO';
+  document.getElementById('quizArea').style.display = 'none'; // hide quiz
+  document.getElementById('resultsArea').style.display = 'block';
+
+  // Generate unique ID on finish (only once)
+  if(!uniqueCertId) uniqueCertId = generateCertId();
+
+  // Build review list: show both correct and incorrect but grouped (incorrect first)
+  const reviewList = document.getElementById('reviewList');
+  reviewList.innerHTML = '';
+
+  // Helper to add item (now using explanation_simple as it's the extended text)
+  function addReviewItem(i, correctFlag){
+    const qi = order[i];
+    const q = questions[qi];
+    const item = document.createElement('div');
+    item.className = 'review-item';
+    // Replace '\n' with <br> and wrap "Enseñanza:" in <strong>
+    const explanationHtml = q.explanation_simple.replace(/Enseñanza:/g, '<strong>Enseñanza:</strong>').replace(/\n/g, '<br>');
+
+    item.innerHTML = `
+      <div class="review-top">
+        <div style="max-width:70%"><div class="review-title">${i+1}. ${q.q}</div></div>
+        <div class="review-actions">
+          <div style="font-weight:900;color:${correctFlag? '#16a34a':'#ef4444'}">${correctFlag? 'Correcto':'Incorrecto'}</div>
+          <button class="study-btn" data-qi="${qi}" aria-expanded="false">Toca aquí para estudiar sobre este tema</button>
+        </div>
+      </div>
+      <div class="explanation" id="exp-${qi}">${explanationHtml}</div>
+    `;
+    reviewList.appendChild(item);
+
+    // attach toggle
+    const btn = item.querySelector('.study-btn');
+    const exp = item.querySelector('.explanation');
+    btn.addEventListener('click', ()=>{
+      const isOpen = exp.style.display === 'block';
+      exp.style.display = isOpen? 'none':'block';
+      btn.setAttribute('aria-expanded', !isOpen);
+      // smooth scroll into view for mobile
+      setTimeout(()=>{ item.scrollIntoView({behavior:'smooth', block:'center'}); }, 120);
+    });
+  }
+
+  // First add incorrect ones so user sees what failed (then correct)
+  const incorrect = [], correct = [];
+  for(let i=0;i<order.length;i++){
+    const qi = order[i];
+    const ok = answers[i] === questions[qi].a;
+    if(!ok) incorrect.push(i); else correct.push(i);
+  }
+  incorrect.forEach(i => addReviewItem(i, false));
+  correct.forEach(i => addReviewItem(i, true));
+
+  // focus top of review
+  reviewList.scrollTop = 0;
+}
+
+/* start exam */
+document.getElementById('startButton').addEventListener('click', ()=>{
+  const name = document.getElementById('userName').value.trim();
+  if(!name || name.length<2){ alert('Introduce tu nombre (mínimo 2 caracteres).'); return; }
+  userName = name;
+  // prepare order and state
+  order = simpleShuffle(questions.length);
+  answers = new Array(questions.length).fill(null);
+  current = 0;
+  uniqueCertId = ''; // Reset ID on new attempt
+  document.getElementById('quizArea').style.display = 'block';
+  document.getElementById('resultsArea').style.display = 'none';
+  renderQuestion(current);
+});
+
+/* retry */
+document.getElementById('retryBtn').addEventListener('click', ()=>{
+  // reset
+  order = simpleShuffle(questions.length);
+  answers = new Array(questions.length).fill(null);
+  current = 0;
+  uniqueCertId = ''; // Reset ID on new attempt
+  document.getElementById('resultsArea').style.display = 'none';
+  renderQuestion(current);
+});
+
+/* Certificate (new design with texture and institutional text) */
+const certModal = document.getElementById('certificateModal');
+const certCanvas = document.getElementById('certCanvas');
+const ctx = certCanvas.getContext('2d');
+
+function renderCertificate(){
+  // Dimensions
+  const w=1200,h=850;
+  certCanvas.width=w; certCanvas.height=h;
+  
+  // 1. Background (Light color with subtle texture-like pattern)
+  ctx.fillStyle='#f9f9f9'; ctx.fillRect(0,0,w,h);
+  // Add a subtle diagonal texture (optional, basic pattern)
+  ctx.fillStyle='rgba(0,0,0,0.02)';
+  for(let i=0;i<w;i+=20){ ctx.fillRect(i,0,1,h); ctx.fillRect(0,i,w,1); }
+
+
+  // 2. Double Golden Frame
+  const frameInner = 40;
+  const frameOuter = 20;
+  ctx.strokeStyle='#c9a83a'; ctx.lineWidth=6; ctx.strokeRect(frameOuter,frameOuter,w-2*frameOuter,h-2*frameOuter);
+  ctx.strokeStyle='rgba(201,168,58,0.5)'; ctx.lineWidth=1; ctx.strokeRect(frameInner,frameInner,w-2*frameInner,h-2*frameInner);
+
+
+  // 3. Institutional Title
+  ctx.font='700 32px Merriweather, serif'; ctx.textAlign='center'; ctx.fillStyle='#0b0a12';
+  ctx.fillText('CERTIFICADO DE APROBACIÓN', w/2, 100);
+  
+  // 4. Calculate Score and Status
+  let correctCount=0; for(let i=0;i<order.length;i++){ if(answers[i]===questions[order[i]].a) correctCount++; }
+  const score=Math.round((correctCount/questions.length)*100);
+  const statusText = score >= 80 ? 'APROBADO' : 'DESAPROBADO'; 
+
+  // 5. Institutional Text Block
+  const yStart = 200;
+  ctx.font='22px Inter, sans-serif'; ctx.textAlign='center'; ctx.fillStyle='#333';
+  ctx.fillText('La Academia ExagTraderAcademy certifica que', w/2, yStart);
+  
+  // Student Name
+  ctx.font='bold 44px Merriweather, serif'; ctx.fillStyle='#c9a83a';
+  ctx.fillText(userName, w/2, yStart + 60);
+
+  // Score description
+  ctx.font='22px Inter, sans-serif'; ctx.fillStyle='#333'; 
+  ctx.fillText('ha obtenido una evaluación de:', w/2, yStart + 120);
+
+  // Score Percentage
+  ctx.font='bold 60px Merriweather, serif'; ctx.fillStyle = score>=80? '#16a34a':'#ef4444'; 
+  ctx.fillText(score + '%', w/2, yStart + 200);
+
+  // Status (Aprobado/Desaprobado)
+  ctx.font='bold 24px Inter, sans-serif'; ctx.fillStyle = score>=80? '#16a34a':'#ef4444'; 
+  ctx.fillText(statusText, w/2, yStart + 240);
+  
+  // Detailed text about the content
+  ctx.font='16px Inter, sans-serif'; ctx.fillStyle='#333';
+  ctx.fillText('Demostrando comprensión de los fundamentos de las criptomonedas,', w/2, yStart + 350);
+  ctx.fillText('blockchain, minería, seguridad digital y contratos inteligentes.', w/2, yStart + 375);
+
+
+  // 6. Signature Block
+  const signatureY = h - 200;
+  ctx.font='bold 22px Merriweather, serif'; ctx.fillStyle='#c9a83a';
+  ctx.fillText('ExagTraderAcademy', w/2, signatureY);
+  ctx.font='14px Inter, sans-serif'; ctx.fillStyle='#333'; 
+  ctx.fillText('Formación en Finanzas y Tecnología Blockchain', w/2, signatureY + 25);
+
+
+  // 7. Date and ID (footer)
+  const footerY = h - 70;
+  const dateStr = new Date().toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' });
+  const idStr = `ID: ${uniqueCertId}`;
+  
+  ctx.font='14px Inter, sans-serif'; ctx.fillStyle='#666'; 
+  ctx.textAlign='left'; ctx.fillText(`Fecha de Emisión: ${dateStr}`, frameInner + 10, footerY);
+  ctx.textAlign='right'; ctx.fillText(idStr, w - frameInner - 10, footerY);
+}
+
+document.getElementById('viewCertBtn').addEventListener('click', ()=>{
+  // ensure finished
+  if(document.getElementById('resultsArea').style.display === 'none') finishExam();
+  renderCertificate();
+  certModal.style.display='grid';
+});
+document.getElementById('closeCert').addEventListener('click', ()=> certModal.style.display='none');
+document.getElementById('downloadCert').addEventListener('click', ()=>{
+  const data = certCanvas.toDataURL('image/png');
+  const a = document.createElement('a'); a.href = data; a.download = `certificado-${(userName||'certificado').replace(/\s+/g,'-')}-${uniqueCertId}.png`; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+});
+
+/* accessibility */
+document.addEventListener('keydown', (e)=>{ if(e.key==='Escape'){ certModal.style.display='none'; } });
+
+</script>
+</body>
+</html>
